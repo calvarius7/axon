@@ -9,7 +9,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.axonframework.commandhandling.gateway.CommandGateway;
 import org.axonframework.modelling.saga.EndSaga;
 import org.axonframework.modelling.saga.SagaEventHandler;
-import org.axonframework.modelling.saga.SagaLifecycle;
 import org.axonframework.modelling.saga.StartSaga;
 import org.axonframework.spring.stereotype.Saga;
 
@@ -17,34 +16,34 @@ import java.time.LocalDate;
 
 /**
  * Saga für den Vertrags-Bestellprozess.
- *
+ * <p>
  * AXON SAGA:
  * Sagas koordinieren langlebige Geschäftsprozesse über mehrere Aggregates hinweg.
  * Sie sind event-gesteuert und zustandsbehaftet.
- *
+ * <p>
  * WICHTIGE KONZEPTE:
- *
+ * <p>
  * 1. @Saga: Markiert diese Klasse als Axon Saga
- *
+ * <p>
  * 2. @StartSaga: Startet eine neue Saga-Instanz für ein Event
- *
+ * <p>
  * 3. @EndSaga: Beendet die Saga-Instanz
- *
+ * <p>
  * 4. @SagaEventHandler: Verarbeitet Events innerhalb der Saga
- *
+ * <p>
  * 5. Association: Sagas nutzen AssociationValues um Events zuzuordnen
  *    (hier: vertragsId)
- *
+ * <p>
  * WANN SAGAS VERWENDEN:
  * - Koordination mehrerer Aggregates
  * - Langlebige Geschäftsprozesse
  * - Kompensations-Logik bei Fehlern
  * - Orchestrierung von Commands basierend auf Events
- *
+ * <p>
  * SAGA vs. AGGREGATE:
  * - Aggregate: Sichern Konsistenz INNERHALB einer Grenze
  * - Saga: Koordinieren Prozesse ZWISCHEN Aggregates
- *
+ * <p>
  * WICHTIG: Sagas sollten idempotent sein, da Events mehrfach verarbeitet
  * werden können!
  */
@@ -61,30 +60,19 @@ public class VertragsBestellSaga {
     private boolean pruefungErfolgreich;
 
     /**
-     * AXON: CommandGateway wird von Axon injiziert.
-     * Sagas können Commands an Aggregates senden.
-     *
-     * @Autowired funktioniert nicht in Sagas!
-     * Stattdessen wird die Injection über @Inject durchgeführt,
-     * aber wir verwenden hier Constructor-Injection in der Resource.
-     */
-    private transient CommandGateway commandGateway;
-
-    /**
      * AXON @StartSaga:
      * Startet eine neue Saga-Instanz wenn ein Vertrag beantragt wird.
-     *
+     * <p>
      * associationProperty: Definiert den Schlüssel für das Event-Routing.
      * Alle nachfolgenden Events mit derselben vertragsId werden an diese
      * Saga-Instanz geleitet.
      */
     @StartSaga
     @SagaEventHandler(associationProperty = "vertragsId")
-    public void handle(VertragBeantragtEvent event, CommandGateway commandGateway) {
+    public void handle(final VertragBeantragtEvent event, final CommandGateway commandGateway) {
         log.info("SAGA GESTARTET: Vertrag {} wurde beantragt", event.vertragsId().wert());
 
         this.vertragsId = event.vertragsId();
-        this.commandGateway = commandGateway;
 
         // SAGA ORCHESTRIERUNG:
         // Automatisch eine Prüfung starten
@@ -94,7 +82,7 @@ public class VertragsBestellSaga {
         log.info("SAGA: Sende VertragPruefenCommand für Vertrag {}", event.vertragsId().wert());
 
         // Simulierte Bonitätsprüfung (in Realität: Aufruf eines externen Services)
-        boolean bonitaetOk = simuliereBonitaetspruefung(event);
+        final boolean bonitaetOk = simuliereBonitaetspruefung(event);
 
         commandGateway.send(new VertragPruefenCommand(
             event.vertragsId(),
@@ -105,11 +93,11 @@ public class VertragsBestellSaga {
     /**
      * AXON @SagaEventHandler:
      * Reagiert auf VertragGeprueftEvent innerhalb der laufenden Saga.
-     *
+     * <p>
      * Die Saga-Instanz wird anhand der vertragsId identifiziert.
      */
     @SagaEventHandler(associationProperty = "vertragsId")
-    public void handle(VertragGeprueftEvent event) {
+    public void handle(final VertragGeprueftEvent event, final CommandGateway commandGateway) {
         log.info("SAGA: Vertrag {} wurde geprüft. Ergebnis: {}",
             event.vertragsId().wert(), event.pruefungErfolgreich());
 
@@ -131,13 +119,13 @@ public class VertragsBestellSaga {
     /**
      * AXON @EndSaga:
      * Beendet die Saga bei erfolgreicher Aktivierung.
-     *
+     * <p>
      * Die Saga-Instanz wird aus dem Saga-Store entfernt.
      * Ressourcen werden freigegeben.
      */
     @EndSaga
     @SagaEventHandler(associationProperty = "vertragsId")
-    public void handle(VertragAktiviertEvent event) {
+    public void handle(final VertragAktiviertEvent event) {
         log.info("SAGA BEENDET: Vertrag {} wurde aktiviert am {}",
             event.vertragsId().wert(), event.aktivierungsdatum());
 
@@ -150,7 +138,7 @@ public class VertragsBestellSaga {
      */
     @EndSaga
     @SagaEventHandler(associationProperty = "vertragsId")
-    public void handle(VertragAbgelehntEvent event) {
+    public void handle(final VertragAbgelehntEvent event) {
         log.info("SAGA BEENDET: Vertrag {} wurde abgelehnt. Grund: {}",
             event.vertragsId().wert(), event.ablehnungsgrund());
 
@@ -165,7 +153,7 @@ public class VertragsBestellSaga {
      */
     @EndSaga
     @SagaEventHandler(associationProperty = "vertragsId")
-    public void handle(VertragGekuendigtEvent event) {
+    public void handle(final VertragGekuendigtEvent event) {
         log.info("SAGA BEENDET: Vertrag {} wurde gekündigt am {}",
             event.vertragsId().wert(), event.kuendigungsdatum());
     }
@@ -173,10 +161,10 @@ public class VertragsBestellSaga {
     /**
      * Simulierte Bonitätsprüfung.
      * In einer realen Anwendung würde dies einen externen Service aufrufen.
-     *
+     * <p>
      * WICHTIG: Externe Service-Aufrufe in Sagas sollten asynchron erfolgen!
      */
-    private boolean simuliereBonitaetspruefung(VertragBeantragtEvent event) {
+    private boolean simuliereBonitaetspruefung(final VertragBeantragtEvent event) {
         // Einfache Regel: Verträge über 50 EUR werden genauer geprüft
         // 80% Erfolgsquote bei teuren Tarifen
         if (event.monatlicheGebuehr().betrag().doubleValue() > 50.0) {

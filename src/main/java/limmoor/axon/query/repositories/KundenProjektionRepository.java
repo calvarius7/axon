@@ -6,7 +6,7 @@ import org.springframework.stereotype.Repository;
 
 /**
  * Spring Data JPA Repository für Kunden-Projektionen.
- *
+ * <p>
  * CQRS READ MODEL:
  * Dieses Repository wird nur für Lese-Operationen verwendet.
  * Schreiboperationen erfolgen ausschließlich über Event Handlers.

@@ -14,14 +14,13 @@ import java.util.Optional;
 
 /**
  * Query Handler für Kunden-Abfragen.
- *
+ * <p>
  * AXON QUERY HANDLERS:
  * Query Handlers verarbeiten Queries und liefern Daten aus dem Read Model zurück.
- *
- * @QueryHandler markiert Methoden, die auf Queries reagieren.
+ * {@code @QueryHandler} markiert Methoden, die auf Queries reagieren.
  * Axon routet Queries automatisch an den passenden Handler basierend
  * auf dem Query-Typ und optionalen Namen.
- *
+ * <p>
  * CQRS:
  * Diese Handler greifen NUR auf das Read Model (Projektionen) zu,
  * NIEMALS auf Aggregates. Aggregates sind für Commands reserviert.
@@ -36,11 +35,11 @@ public class KundenQueryHandler {
     /**
      * AXON QUERY HANDLER:
      * Verarbeitet FindeKundeQuery und gibt die Kunden-Projektion zurück.
-     *
+     * <p>
      * Axon verwendet den Parameter-Typ (FindeKundeQuery) für das Routing.
      */
     @QueryHandler
-    public Optional<KundenProjektion> handle(FindeKundeQuery query) {
+    public Optional<KundenProjektion> handle(final FindeKundeQuery query) {
         log.info("Query Handler: Verarbeite FindeKundeQuery für Kunde {}", query.kundenId().wert());
         return repository.findById(query.kundenId().wert());
     }
@@ -49,7 +48,7 @@ public class KundenQueryHandler {
      * Query Handler für alle Kunden.
      */
     @QueryHandler
-    public List<KundenProjektion> handle(FindeAlleKundenQuery query) {
+    public List<KundenProjektion> handle(final FindeAlleKundenQuery query) {
         log.info("Query Handler: Verarbeite FindeAlleKundenQuery");
         return repository.findAll();
     }

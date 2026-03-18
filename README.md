@@ -194,6 +194,37 @@ GET http://localhost:8080/api/kunden/{kundenId}
 GET http://localhost:8080/api/vertraege/kunde/{kundenId}
 ```
 
+### 🎯 Alle Verträge mit Pagination (Query-Objekt Beispiel!)
+
+```bash
+# Erste Seite, 20 Einträge
+GET http://localhost:8080/api/vertraege/alle?page=0&size=20
+
+# Zweite Seite, 10 Einträge
+GET http://localhost:8080/api/vertraege/alle?page=1&size=10
+
+# Default: Seite 0, 20 Einträge
+GET http://localhost:8080/api/vertraege/alle
+```
+
+**Response:**
+```json
+{
+  "vertraege": [ /* Liste von VertragsProjektion */ ],
+  "aktuelleSeite": 0,
+  "eintraegeProSeite": 20,
+  "gesamtAnzahl": 45,
+  "gesamtSeiten": 3
+}
+```
+
+**Warum Query-Objekt?** 🤔
+Dieser Endpoint demonstriert den Wert von Query-Objekten in Axon:
+- Nur 2 Parameter (page, size) - trotzdem eigenes Query-Objekt
+- Validierung eingebaut (page >= 0, size 1-100)
+- Leicht erweiterbar (morgen Sortierung hinzufügen)
+- Siehe `FindeAlleVertraegePaginiertQuery` für Details!
+
 ## 🧪 Tests ausführen
 
 ```bash
@@ -273,15 +304,33 @@ Event Handlers aktualisieren das **Read Model**:
 - Aktualisieren JPA-Projektionen
 - Können in Processing Groups organisiert werden
 
-### 5. Query Handlers
+### 5. Queries
+**Wo:** `query/queries/`
+
+Queries sind **Anfragen zum Lesen von Daten**:
+- Eigene Query-Objekte (z.B. `FindeKundeQuery`, `FindeAlleVertraegePaginiertQuery`)
+- Werden über `QueryGateway` gesendet
+- Type-basiertes Routing zu QueryHandlern
+- **Warum Query-Objekte?** Siehe Beispiel mit Pagination!
+
+**Wichtiges Lernbeispiel:**
+- `FindeAlleVertraegePaginiertQuery` - Nur 2 Parameter, aber zeigt den Wert!
+- Selbst einfache Queries nutzen Query-Objekte für:
+  - Type-Safety & Routing
+  - Validierung
+  - Erweiterbarkeit
+  - Konsistente Architektur
+
+### 6. Query Handlers
 **Wo:** `query/queryhandlers/`
 
 Query Handlers liefern **Daten aus dem Read Model**:
 - `@QueryHandler` beantwortet Queries
 - Zugriff nur auf Projektionen (nie auf Aggregates!)
 - Optimiert für schnelle Lesezugriffe
+- Unterstützt Pagination mit Spring Data
 
-### 6. Sagas
+### 7. Sagas
 **Wo:** `sagas/`
 
 Sagas orchestrieren **langlebige Geschäftsprozesse**:
@@ -331,6 +380,26 @@ Read Model wird **asynchron** aktualisiert:
 await().untilAsserted(() -> { ... });
 ```
 
+### 5. Query-Objekte Pattern
+
+**Warum Query-Objekte statt einfache Parameter?**
+
+```java
+// ❌ OHNE Query-Objekt
+queryGateway.query(0, 20, ...)  // Was bedeutet das? 🤔
+
+// ✅ MIT Query-Objekt
+queryGateway.query(new FindeAlleVertraegePaginiertQuery(0, 20), ...)
+```
+
+**Vorteile:**
+- **Type-Safety:** Axon routet anhand des Query-Typs
+- **Validierung:** Im Query-Objekt eingebaut
+- **Erweiterbarkeit:** Neue Parameter ohne Handler-Änderung
+- **Selbst-dokumentierend:** Code erklärt sich selbst
+
+**Siehe:** `FindeAlleVertraegePaginiertQuery` für ein einfaches, aber aussagekräftiges Beispiel!
+
 ## 🏆 Best Practices (im Code demonstriert)
 
 1. ✅ **Value Objects sind immutable** (Records)
@@ -341,8 +410,9 @@ await().untilAsserted(() -> { ... });
 6. ✅ **Projektionen sind denormalisiert**
 7. ✅ **Sagas für Cross-Aggregate Koordination**
 8. ✅ **Event Handlers sind idempotent**
-9. ✅ **Ausführliches Logging für Debugging**
-10. ✅ **Tests mit Axon Test Framework**
+9. ✅ **Query-Objekte für alle Queries** (auch simple!)
+10. ✅ **Ausführliches Logging für Debugging**
+11. ✅ **Tests mit Axon Test Framework**
 
 ## 📖 Weiterführende Ressourcen
 
@@ -354,15 +424,18 @@ await().untilAsserted(() -> { ... });
 
 Folge diesem Pfad zum Lernen:
 
-1. **Start:** `domain/valueobjects/` - Basis-Bausteine
+1. **Start:** `domain/valueobjects/` - Basis-Bausteine (KundenId, Adresse, etc.)
 2. **Commands:** `domain/commands/` - Was soll passieren?
 3. **Events:** `domain/events/` - Was ist passiert?
-4. **Aggregates:** `domain/aggregates/` - Business-Logik & Event Sourcing
-5. **Projektionen:** `query/projections/` - Read Model
-6. **Event Handlers:** `query/eventhandlers/` - Read Model Updates
-7. **Query Handlers:** `query/queryhandlers/` - Daten abfragen
-8. **Saga:** `sagas/VertragsBestellSaga.java` - Prozess-Orchestrierung
-9. **Tests:** `test/.../` - Alles zusammen testen
+4. **Aggregates:** `domain/aggregates/` - Business-Logik & Event Sourcing ⭐
+5. **Queries:** `query/queries/` - **Wichtig!** Lerne warum Query-Objekte sinnvoll sind
+   - `FindeKundeQuery` - Simple (1 Parameter)
+   - `FindeAlleVertraegePaginiertQuery` - Mit Pagination (zeigt den Wert!) 🎯
+6. **Projektionen:** `query/projections/` - Read Model (JPA Entities)
+7. **Event Handlers:** `query/eventhandlers/` - Read Model Updates
+8. **Query Handlers:** `query/queryhandlers/` - Beantworten Queries
+9. **Saga:** `sagas/VertragsBestellSaga.java` - Prozess-Orchestrierung ⭐
+10. **Tests:** `test/.../` - Unit & Integration Tests
 
 ---
 

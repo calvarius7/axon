@@ -4,28 +4,28 @@ import java.util.List;
 
 /**
  * Paginated Response für Vertrags-Queries.
- *
+ * <p>
  * QUERY RESPONSE OBJECT:
  * ======================
  * Query-Objekte kommen rein, Response-Objekte kommen raus!
- *
+ * <p>
  * Dieses Objekt wraps die eigentlichen Daten mit Pagination-Metadaten.
- *
+ * <p>
  * WARUM NICHT Spring's Page<T>?
  * -----------------------------
  * - Page<T> ist Spring-spezifisch
  * - In Microservices würde Page nicht serialisierbar sein
  * - Eigenes DTO = Framework-unabhängig
  * - Axon-Queries sollten framework-agnostisch sein
- *
+ * <p>
  * VERWENDUNG:
  * -----------
- * @QueryHandler
+ * {@code @QueryHandler}
  * public VertraegePage handle(FindeVertraegeMitFilterQuery query) {
  *     // Spring Data Pagination nutzen
  *     Pageable pageable = PageRequest.of(query.page(), query.size());
  *     Page<VertragsProjektion> page = repo.findAll(spec, pageable);
- *
+ * <p>
  *     // In Axon-Response konvertieren
  *     return new VertraegePage(
  *         page.getContent(),

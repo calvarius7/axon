@@ -2,34 +2,34 @@ package limmoor.axon.query.queries;
 
 /**
  * Einfache Query mit Pagination - OHNE komplexe Filter!
- *
+ * <p>
  * WARUM QUERY-OBJEKTE? - SIMPLES BEISPIEL
  * ========================================
- *
+ * <p>
  * Diese Query hat nur 2 Parameter: page und size
  * Trotzdem nutzen wir ein Query-Objekt. Warum?
- *
+ * <p>
  * VERGLEICH:
  * ----------
  * OHNE Query-Objekt:
  *   queryGateway.query(0, 20, ...)  // Was bedeutet 0 und 20? 🤔
- *
+ * <p>
  * MIT Query-Objekt:
  *   queryGateway.query(new FindeAlleVertraegePaginiertQuery(0, 20), ...)
  *   → Klar: Seite 0, Größe 20! ✅
- *
+ * <p>
  * ERWEITERBARKEIT:
  * ---------------
  * Morgen willst du vielleicht Sortierung hinzufügen:
- *
+ * <p>
  * record FindeAlleVertraegePaginiertQuery(
  *     int page,
  *     int size,
  *     String sortBy  // ← NEU! Aber QueryHandler bleibt gleich
  * )
- *
+ * <p>
  * Mit Methoden-Parametern müsstest du ALLE Aufrufer ändern! 💥
- *
+ * <p>
  * FAZIT:
  * ------
  * Selbst bei 2 Parametern bringen Query-Objekte:

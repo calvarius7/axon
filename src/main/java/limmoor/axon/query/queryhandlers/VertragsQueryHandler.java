@@ -46,41 +46,41 @@ public class VertragsQueryHandler {
 
     /**
      * EINFACHES BEISPIEL: Query Handler mit NUR Pagination.
-     *
+     * <p>
      * HIER SIEHT MAN DEN WERT VON QUERY-OBJEKTEN (Simple Version)!
      * =============================================================
-     *
+     * <p>
      * Diese Query hat nur 2 Parameter (page, size), aber trotzdem
      * nutzen wir ein Query-Objekt. Warum?
-     *
+     * <p>
      * 1. SELBST-DOKUMENTIEREND:
      *    new FindeAlleVertraegePaginiertQuery(0, 20)
      *    → Klar was gemeint ist!
-     *
+     * <p>
      * 2. VALIDIERUNG:
      *    Das Query-Objekt validiert (page >= 0, size zwischen 1-100)
-     *
+     * <p>
      * 3. ERWEITERBAR:
      *    Morgen Sortierung? Einfach Query erweitern!
      *    Dieser Handler muss nicht geändert werden.
      */
     @QueryHandler
-    public VertraegePage handle(FindeAlleVertraegePaginiertQuery query) {
+    public VertraegePage handle(final FindeAlleVertraegePaginiertQuery query) {
         log.info("Query Handler: Verarbeite FindeAlleVertraegePaginiertQuery - Page: {}, Size: {}",
             query.page(), query.size());
 
         // Einfache Pagination ohne Filter
-        Pageable pageable = PageRequest.of(
+        final Pageable pageable = PageRequest.of(
             query.page(),
             query.size(),
             Sort.by("aktivierungsdatum").descending()  // Default: Nach Aktivierung sortiert
         );
 
         // Query ausführen
-        Page<VertragsProjektion> page = repository.findAll(pageable);
+        final Page<VertragsProjektion> page = repository.findAll(pageable);
 
         // Response konvertieren
-        VertraegePage result = new VertraegePage(
+        final VertraegePage result = new VertraegePage(
             page.getContent(),
             page.getNumber(),
             page.getSize(),
